@@ -122,10 +122,12 @@ create_new_deck = function() {
 }
 
 update_deck = function() {
-	if get_selected_deck() != undefined {
+	var _deck = get_selected_deck();
+	if _deck != undefined {
 		selected_deck.units = get_deck_from_cards();
 		selected_deck.name = get_name_from_textfield();
 		server_update_deck(selected_deck.id, selected_deck.name, selected_deck.units);
+		switch_deck(get_selected_deck().id);
 	}
 }
 
@@ -421,8 +423,10 @@ Server.add_reaction(function(msg)
 		try {
 			set_decks(msg.data.decks);
 			reset_decks_page();
+			if get_deck_index(selected_deck.id) != undefined {
+				switch_deck(selected_deck.id);
+			}
 		} catch(e) {}
-		//if array_length(msg.data.decks) != 0 {switch_deck(decks[0].id)}
 	}
 })
 #endregion

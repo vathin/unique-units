@@ -242,6 +242,7 @@ get_password_text = function() {
 }
 
 switch_menu_page = function(_new_page) {
+	if current_page == menu_layers[2] {O_DeckManager.update_deck()}
 	current_page = _new_page;
 	check_layers();
 	O_Server.delete_invite_text_field();

@@ -1,3 +1,4 @@
+image_index = (O_DeckManager.get_selected_deck().id == deck_id)
 begin_button_draw();
 draw_sprite_in_bbox(4, true);
 end_button_draw();

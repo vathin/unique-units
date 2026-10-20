@@ -65,6 +65,7 @@
     {"name":"O_Deck_figure_place","order":7,"path":"objects/O_Deck_figure_place/O_Deck_figure_place.yy",},
     {"name":"O_DeckButton","order":5,"path":"objects/O_DeckButton/O_DeckButton.yy",},
     {"name":"O_DeckManager","order":12,"path":"objects/O_DeckManager/O_DeckManager.yy",},
+    {"name":"O_DeckPageTextField","order":9,"path":"objects/O_DeckPageTextField/O_DeckPageTextField.yy",},
     {"name":"O_EndTurn","order":1,"path":"objects/O_EndTurn/O_EndTurn.yy",},
     {"name":"O_ExitCardDisplayButton","order":6,"path":"objects/O_ExitCardDisplayButton/O_ExitCardDisplayButton.yy",},
     {"name":"O_Figure_place","order":2,"path":"objects/O_Figure_place/O_Figure_place.yy",},
