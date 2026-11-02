@@ -1,3 +1,5 @@
+var _selected_deck = instance_exists(O_DeckManager) ? O_DeckManager.get_selected_deck() : undefined;
+image_index = _selected_deck != undefined && string(_selected_deck.id) == string(deck_id) ? 1 : 0;
 begin_button_draw();
 draw_sprite_in_bbox(4, true);
 end_button_draw();

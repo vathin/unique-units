@@ -330,10 +330,11 @@ create_new_deck = function() {
 }
 
 update_deck = function() {
-	if get_selected_deck() != undefined {
-		selected_deck.units = get_deck_from_cards();
-		selected_deck.name = get_name_from_textfield();
-		server_update_deck(selected_deck.id, selected_deck.name, selected_deck.units);
+	var _deck = get_selected_deck();
+	if _deck != undefined {
+		_deck.units = get_deck_from_cards();
+		_deck.name = get_name_from_textfield();
+		server_update_deck(_deck.id, _deck.name, _deck.units);
 	}
 	else {
 		show_debug_message("DeckManager: update_deck skipped, no selected deck");

@@ -108,6 +108,7 @@
     {"id":{"name":"O_Deck_figure_place","path":"objects/O_Deck_figure_place/O_Deck_figure_place.yy",},},
     {"id":{"name":"O_DeckButton","path":"objects/O_DeckButton/O_DeckButton.yy",},},
     {"id":{"name":"O_DeckManager","path":"objects/O_DeckManager/O_DeckManager.yy",},},
+    {"id":{"name":"O_DeckPageTextField","path":"objects/O_DeckPageTextField/O_DeckPageTextField.yy",},},
     {"id":{"name":"O_ExitCardDisplayButton","path":"objects/O_ExitCardDisplayButton/O_ExitCardDisplayButton.yy",},},
     {"id":{"name":"O_figureSelectionButton","path":"objects/O_figureSelectionButton/O_figureSelectionButton.yy",},},
     {"id":{"name":"O_ingame_button","path":"objects/O_ingame_button/O_ingame_button.yy",},},
