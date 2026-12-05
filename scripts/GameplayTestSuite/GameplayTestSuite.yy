@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GameplayTestSuite",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GameplayTestSuite",
+  "parent":{
+    "name":"Tests",
+    "path":"folders/Scripts/Tests.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

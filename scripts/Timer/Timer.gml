@@ -26,8 +26,7 @@ function Timer() constructor{
 					use_time_bank(global.turn_owner);
 				}
 				else {
-					if Game.game_loop_controller.can_cancel {O_GameLoopController.cancel_action()}
-					//if instance_exists(O_SummonInputController) {O_SummonInputController.time_end()}
+					if Game.game_loop_controller.can_cancel {Game.game_loop_controller.cancel_action()}
 					player_out_of_time = global.turn_owner;
 					Game.game_loop_controller.end_move();
 				}
@@ -36,6 +35,7 @@ function Timer() constructor{
 	}
 	
 	TEST_draw_timer = function() {
+		draw_x = display_get_gui_width()/2;
 		draw_set_font(F_turn_timer);
 		if !using_time_bank {
 			seconds = all_time div Settings.FPS - current_frame div Settings.FPS;

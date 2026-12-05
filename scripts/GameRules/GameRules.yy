@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GameRules",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GameRules",
+  "parent":{
+    "name":"State",
+    "path":"folders/Scripts/Game/State.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

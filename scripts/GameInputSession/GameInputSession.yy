@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GameInputSession",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GameInputSession",
+  "parent":{
+    "name":"Input",
+    "path":"folders/Scripts/Game/Input.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

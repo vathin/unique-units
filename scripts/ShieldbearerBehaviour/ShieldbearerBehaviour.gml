@@ -5,8 +5,9 @@ function ShieldbearerBehaviour() : FigureBehaviour() constructor{
 	index = "shieldbearer";
 	card = S_shieldbearer_card;
 	logo = S_ShieldbearerLogo;
-	ability = ShieldbearerAbility;
-	move_ability = StandartMoveAbility;
+	ability = undefined;
+	ability_effect_id = "shieldbearer_ability";
 	rarity = 3;
-	max_deck_amount = 10;
+	deck_class = "B";
+	max_deck_amount = 5;
 }

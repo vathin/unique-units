@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"EffectAction",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"EffectAction",
+  "parent":{
+    "name":"Actions",
+    "path":"folders/Scripts/Game/Actions.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

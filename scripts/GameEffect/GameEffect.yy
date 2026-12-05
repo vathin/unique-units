@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GameEffect",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GameEffect",
+  "parent":{
+    "name":"Effects",
+    "path":"folders/Scripts/Game/Effects.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
