@@ -5,7 +5,7 @@ if in_animation {
 	255/cancel_animation_length*cancel_animation_frame,
 	255/cancel_animation_length*cancel_animation_frame);
 	cancel_animation_frame++;
-	if cancel_animation_frame == cancel_animation_length {in_animation = 0}
+	if cancel_animation_frame >= cancel_animation_length {in_animation = 0}
 }
 draw_self();
 image_blend = c_white

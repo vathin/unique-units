@@ -95,6 +95,26 @@ function GameClass() constructor{
 		if game_state_presenter != undefined {
 			game_state_presenter.apply_state(game_state);
 		}
+		display_match_decks();
+		return true;
+	}
+
+	display_match_decks = function() {
+		if !match_state_initialized || Game.game_state == undefined || !instance_exists(O_DeckManager) {
+			return false;
+		}
+		var _bottom_id = online_match ? O_Server._id : Player1.player_id;
+		var _top_id = online_match ? opponent : Player2.player_id;
+		var _bottom_key = string(_bottom_id);
+		var _top_key = string(_top_id);
+		if !variable_struct_exists(Game.game_state.data.players, _bottom_key)
+		|| !variable_struct_exists(Game.game_state.data.players, _top_key) {
+			show_debug_message("Match cards not displayed: player deck missing from GameState");
+			return false;
+		}
+		O_DeckManager.clear_card_displays();
+		O_DeckManager.create_card_displays(_bottom_id, 0, Game.game_state.data.players[$ _bottom_key].deck);
+		O_DeckManager.create_card_displays(_top_id, 1, Game.game_state.data.players[$ _top_key].deck);
 		return true;
 	}
 
@@ -120,12 +140,20 @@ function GameClass() constructor{
 		if role != "host" || _logic_state == undefined {
 			return false;
 		}
-		var _next_turn_owner = _logic_state.data.active_player_id;
+		// GameLoopController passes GameState.serialize(), which is already the
+		// plain data payload. Accept a GameState instance too for older callers.
+		var _logic_data = is_struct(_logic_state) && variable_struct_exists(_logic_state, "data")
+			? _logic_state.data : _logic_state;
+		if !is_struct(_logic_data) || !variable_struct_exists(_logic_data, "active_player_id") {
+			show_debug_message("GameplayState not sent: invalid serialized logic state");
+			return false;
+		}
+		var _next_turn_owner = _logic_data.active_player_id;
 		var _revision = network_revision + 1;
 		network_revision = _revision;
 		Server.send(new ServerMessage(ServerMessageType.GameplayState, {
 			revision: _revision,
-			logic_state: _logic_state,
+			logic_state: _logic_data,
 			animation_batches: deep_copy(_animation_batches),
 			events: [],
 			next_turn_owner: _next_turn_owner
@@ -201,12 +229,12 @@ function GameClass() constructor{
 		if online_match {
 			if role == "host" {
 				Player1 = new Player(O_Server._id, "local", O_Server._rank);
-				Player2 = new Player(O_Server.enemy, "online", 1000);
+				Player2 = new Player(O_Server.enemy, "online", 400);
 				local_player = Player1;
 			}
 			else {
-				Player1 = new Player(O_Server.enemy, "online", 1000);
-				Player2 = new Player(O_Server._id, "local", O_Server.rank);
+				Player1 = new Player(O_Server.enemy, "online", 400);
+				Player2 = new Player(O_Server._id, "local", O_Server._rank);
 				local_player = Player2;
 			}
 			randomize();
@@ -226,8 +254,8 @@ function GameClass() constructor{
 				_player1_type = "bot";
 				_player2_type = "bot";
 			}
-			Player1 = new Player(1, _player1_type);
-			Player2 = new Player(2, _player2_type);
+			Player1 = new Player(1, _player1_type, 400);
+			Player2 = new Player(2, _player2_type, 400);
 			local_player = Player1;
 			if (_player2_type == "bot") {
 				UI_controller.set_text_on_ui_layer(UI_controller.InGame_layer, "OpponentNickname", "Bot");
@@ -266,6 +294,9 @@ function GameClass() constructor{
 		in_match = 1;
 		if instance_exists(O_DeckManager) {
 			O_DeckManager.clear_card_displays();
+			if match_state_initialized {
+				display_match_decks();
+			}
 		}
 		if !online_match and (Player1.player_type == "bot" or Player2.player_type == "bot") {
 			bot_controller = new BotController();

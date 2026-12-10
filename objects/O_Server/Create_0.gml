@@ -386,8 +386,10 @@ Server.add_reaction(function(msg)
 				if (_rank_data != undefined) {
 				var _rating = variable_struct_exists(_rank_data, "rating")
 					? _rank_data.rating
-					: 1000;
-					Game.game_loop_controller.get_player(_enemy).rank = _rating;
+					: 400;
+					Game.game_loop_controller.get_player(msg.data.player.id).rank = _rating;
+					Game.game_loop_controller.get_player(_id).rank = _rank;
+					UI_controller.update_game_rank_display(_rank, _rating);
 					
 				}
 			if (_name != undefined && string(_name) != "" && string(_name) != "undefined") {

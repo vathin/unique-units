@@ -255,7 +255,28 @@ set_ui_sprite_on_child_panel = function(_layer, _parent_panel, _panel, _sprite) 
 	layer_sprite_change(_struct.layerElements[0].elementId, _sprite);
 }
 
-update_rank_display = function(_player1_rank, _player2_rank) {}
+update_game_rank_display = function(_player_rank, _opponent_rank) {
+	var _layer = InGame_layer;
+	var _player_frame = ceil((_player_rank - 50)/450)-1;
+	var _player_progress = ceil(calculate_rank_progress(_player_rank)/3);
+	for (i = 1; i < 4; i++) {
+		var _element = "PlayerRank" + string(i);
+		set_ui_sprite_alpha(_layer, _element, i <= _player_progress);
+		var _frame = ceil((_player_rank - 50)/450)-1;
+		if _frame >=4 {_frame = 3}
+		set_ui_sprite_frame(_layer, _element, _frame)
+	}
+	var _opponent_frame = ceil((_player_rank - 50)/450)-1;
+	var _opponent_progress = ceil(calculate_rank_progress(_player_rank)/3);
+	for (i = 1; i < 4; i++) {
+		var _element = "OpponentRank" + string(i);
+		set_ui_sprite_alpha(_layer, _element, i <= _opponent_progress);
+		var _frame = ceil((_opponent_rank - 50)/450)-1;
+		if _frame >=4 {_frame = 3}
+		set_ui_sprite_frame(_layer, _element, _frame)
+	}
+}
+
 update_menu_rank_display = function(_rank) {
 	set_text_on_ui_layer("MenuRating", "RankText", GetRankName(_rank));
 	set_ui_text_color("MenuRating", "RankText", GetRankColor(_rank));
@@ -267,7 +288,6 @@ update_rank_display_progress = function(_rank) {
 	var _layer = "MenuRating";
 	for (var i = 1; i < 10; i++) {
 		var _element = "RankRhombus"+string(i);
-		var _panel = get_element_on_ui(_layer, _element);
 		set_ui_sprite_alpha(_layer, _element, (i<=_progress)+0.3)
 		var _frame = ceil((_rank - 50)/450)-1;
 		if _frame >=4 {_frame = 3}
@@ -707,6 +727,7 @@ switch_menu_page = function(_new_page) {
 	current_page = _new_page;
 	check_layers();
 	O_Server.delete_invite_text_field();
+	O_DeckManager.update_deck();
 }
 
 get_current_page = function() {

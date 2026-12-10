@@ -29,6 +29,19 @@ get_selected_deck = function() {
 	return selected_deck
 }
 
+load_saved_deck_id = function() {
+	ini_open("login_data.ini");
+	var _deck_id = ini_read_string("deck", "selected_id", "");
+	ini_close();
+	return _deck_id == "" ? undefined : _deck_id;
+}
+
+save_selected_deck_id = function(_deck_id) {
+	ini_open("login_data.ini");
+	ini_write_string("deck", "selected_id", _deck_id == undefined ? "" : string(_deck_id));
+	ini_close();
+}
+
 get_first_deck_id = function() {
 	for (var i = 0; i < array_length(decks); i++) {
 		if is_struct(decks[i]) {
@@ -140,15 +153,33 @@ set_decks = function(_decks) {
 	if get_selected_deck() != undefined {
 		_selected_id = selected_deck.id;
 	}
+	else {
+		_selected_id = load_saved_deck_id();
+	}
 	if !is_array(_decks) {
 		show_debug_message("DeckManager: set_decks received non-array decks");
 		_decks = [];
 	}
 	decks = _decks;
+	// Repair legacy decks whose names were previously overwritten with an
+	// empty text-field value. Persist the fallback once; the next server reply
+	// contains a non-empty name and will not trigger another repair.
+	for (var _deck_index = 0; _deck_index < array_length(decks); _deck_index++) {
+		var _deck = decks[_deck_index];
+		if !is_struct(_deck) || !variable_struct_exists(_deck, "id") {continue;}
+		var _deck_name = variable_struct_exists(_deck, "name") ? string(_deck.name) : "";
+		if string_length(string_trim(_deck_name)) == 0 {
+			_deck.name = "Колода " + string(_deck_index + 1);
+			if variable_struct_exists(_deck, "units") {
+				server_update_deck(_deck.id, _deck.name, _deck.units);
+			}
+		}
+	}
 	reset_decks_page();
 	if array_length(decks) == 0 {
 		selected_deck = {id: undefined};
 		set_deck_name_text("");
+		save_selected_deck_id(undefined);
 		create_new_deck();
 		return;
 	}
@@ -278,9 +309,11 @@ switch_deck = function(_new_deck_id) {
 	}
 	if get_selected_deck() != undefined {
 		set_deck_name_text(selected_deck.name);
+		save_selected_deck_id(selected_deck.id);
 	}
 	else {
 		set_deck_name_text("");
+		save_selected_deck_id(undefined);
 	}
 }
 
@@ -302,12 +335,14 @@ reset_decks_page = function() {
 	clear_deck_buttons();
 	create_figure_buttons(available_figures);
 	create_deck_buttons();
-	update_create_button_position();
-	var _display = flexpanel_display.none;
-	if array_length(decks) < deck_limit { _display = flexpanel_display.flex; }
 	var _create_button = UI_controller.get_element_on_ui(deck_layer, deck_create_button);
 	if _create_button != undefined {
-		flexpanel_node_style_set_display(_create_button, _display);
+		if array_length(decks) >= deck_limit {
+			flexpanel_node_style_set_display(_create_button, flexpanel_display.none);
+		} else {
+			update_create_button_position();
+			flexpanel_node_style_set_display(_create_button, flexpanel_display.flex);
+		}
 	}
 }
 
@@ -315,6 +350,10 @@ update_create_button_position = function() {
 	var _create_button = UI_controller.get_element_on_ui(deck_layer, deck_create_button);
 	var _deck_list =  UI_controller.get_element_on_ui(deck_layer, decks_panel);
 	if _create_button == undefined or _deck_list == undefined {return;}
+	if array_length(decks) >= deck_limit {
+		flexpanel_node_style_set_display(_create_button, flexpanel_display.none);
+		return;
+	}
 	flexpanel_node_remove_child(_deck_list, _create_button);
 	flexpanel_node_insert_child(_deck_list, _create_button, array_length(decks))
 }
@@ -333,7 +372,12 @@ update_deck = function() {
 	var _deck = get_selected_deck();
 	if _deck != undefined {
 		_deck.units = get_deck_from_cards();
-		_deck.name = get_name_from_textfield();
+		var _new_name = string_trim(get_name_from_textfield());
+		if string_length(_new_name) > 0 {
+			_deck.name = _new_name;
+		} else {
+			set_deck_name_text(_deck.name);
+		}
 		server_update_deck(_deck.id, _deck.name, _deck.units);
 	}
 	else {
@@ -631,16 +675,27 @@ clear_deck_buttons = function() {
 	}
 }
 
-create_card_displays = function(_player_id, _position) {
-	var _data = Game.user_data.load(_player_id);
-	if !is_struct(_data) {return;}
-	if !variable_struct_exists(_data, "player_cards") {return;}
-	if !is_array(_data.player_cards) {return;}
-	var _figures = _data.player_cards;
+create_card_displays = function(_player_id, _position, _figures_override = undefined) {
+	var _figures = _figures_override;
+	if _figures == undefined {
+		var _data = Game.user_data.load(_player_id);
+		if !is_struct(_data) {return;}
+		if !variable_struct_exists(_data, "player_cards") {return;}
+		if !is_array(_data.player_cards) {return;}
+		_figures = _data.player_cards;
+	}
+	if !is_array(_figures) {return;}
+	// The hand UI has five slots, one per distinct figure type in the deck.
+	var _unique_figures = [];
 	for (var i = 0; i < array_length(_figures); i++) {
-		if !Behaviours.has(_figures[i]) {continue;}
-		var _index = find_card_insert_index(Behaviours.get_rarity(_figures[i]), _position);
-		add_card_display(_figures[i], _position, _index);
+		var _figure = _figures[i];
+		if !Behaviours.has(_figure) || array_contains(_unique_figures, _figure) {continue;}
+		array_push(_unique_figures, _figure);
+	}
+	for (var _figure_index = 0; _figure_index < array_length(_unique_figures); _figure_index++) {
+		var _figure = _unique_figures[_figure_index];
+		var _index = find_card_insert_index(Behaviours.get_rarity(_figure), _position);
+		add_card_display(_figure, _position, _index);
 	}
 }
 

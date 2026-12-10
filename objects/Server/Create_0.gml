@@ -1,8 +1,11 @@
 //address = "109.195.28.230"
 //port = 987;
 
-address = "wss://uniq-units-server.ru/ws";
-port = 443;
+//address = "wss://uniq-units-server.ru/ws";
+//port = 443;
+
+address = "ws://127.0.0.1";
+port = 8080;
 
 socket = undefined;
 connect_request = noone;
@@ -14,7 +17,8 @@ callbacks = [];
 ping = 0;
 
 connect = function() {
-	socket = network_create_socket(network_socket_wss);
+	socket = network_create_socket(network_socket_ws);
+	//socket = network_create_socket(network_socket_wsS);
 	network_connect_raw_async(socket, address, port);
 }
 disconnected_callback = function() {
