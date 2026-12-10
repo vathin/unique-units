@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GetRankName",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GetRankName",
+  "parent":{
+    "name":"Deck",
+    "path":"folders/Scripts/Deck.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

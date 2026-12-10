@@ -200,13 +200,13 @@ function GameClass() constructor{
 	init = function() {
 		if online_match {
 			if role == "host" {
-				Player1 = new Player(O_Server._id, "local");
-				Player2 = new Player(O_Server.enemy, "online");
+				Player1 = new Player(O_Server._id, "local", O_Server._rank);
+				Player2 = new Player(O_Server.enemy, "online", 1000);
 				local_player = Player1;
 			}
 			else {
-				Player1 = new Player(O_Server.enemy, "online");
-				Player2 = new Player(O_Server._id, "local");
+				Player1 = new Player(O_Server.enemy, "online", 1000);
+				Player2 = new Player(O_Server._id, "local", O_Server.rank);
 				local_player = Player2;
 			}
 			randomize();

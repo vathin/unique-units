@@ -13,6 +13,8 @@ _nickname = undefined;
 _email = undefined;
 _password = undefined;
 _id = undefined;
+_rank = 1000;
+_enemy_rank = 1000;
 _winner = undefined;
 _avatar_url = "";
 opponent_nickname = "";
@@ -273,6 +275,14 @@ Server.add_reaction(function(msg)
 				_nickname = get_nickname_from_login_data(msg.data);
 			}
 			_avatar_url = get_avatar_url_from_login_data(msg.data);
+			var _player_data = msg.data.playerData;
+			//_rank = 400;
+			if (variable_struct_exists(_player_data, "rank")
+			&& is_struct(_player_data.rank)
+			&& variable_struct_exists(_player_data.rank, "rating")) {
+				_rank = _player_data.rank.rating;
+			}
+			UI_controller.update_menu_rank_display(_rank);
 			log_in_callback()
 			break;
 		case ServerMessageType.LoginRefuse:
@@ -311,9 +321,25 @@ Server.add_reaction(function(msg)
 			enemy = msg.data.opponent;
 			global.turn_owner = msg.data.turn
 			Start_online_match(msg.data.matchId, msg.data.opponent, msg.data.role);
+			
 			break;
 		case ServerMessageType.GameEnd:
 			_winner = msg.data.winner;
+			var _ratings = variable_struct_exists(msg.data, "ratings")
+				? msg.data.ratings
+				: undefined;
+
+			 if (_ratings != undefined) {
+
+				if (variable_struct_exists(_ratings, _id)) {
+					var _result = variable_struct_get(_ratings, _id);
+
+					if (variable_struct_exists(_result, "rating")) {
+						_rank = _result.rating;
+						UI_controller.update_menu_rank_display(_rank);
+					}
+				}
+			}
 			var _winner_name = "draw";
 			if (_winner != "" && Game != undefined && Game.game_loop_controller != undefined) {
 				_winner_name = Game.game_loop_controller.get_player_display_name(_winner);
@@ -352,6 +378,17 @@ Server.add_reaction(function(msg)
 				}
 				else if (variable_struct_exists(_player, "nickname")) {
 					_name = _player.nickname;
+				}
+				var _rank_data = variable_struct_exists(_player, "rank")
+					? _player.rank
+					: undefined;
+
+				if (_rank_data != undefined) {
+				var _rating = variable_struct_exists(_rank_data, "rating")
+					? _rank_data.rating
+					: 1000;
+					Game.game_loop_controller.get_player(_enemy).rank = _rating;
+					
 				}
 			if (_name != undefined && string(_name) != "" && string(_name) != "undefined") {
 				opponent_nickname = string(_name);

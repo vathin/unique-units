@@ -233,6 +233,11 @@ set_ui_sprite_alpha = function(_layer, _panel, _alpha) {
 	_panel)).layerElements[0].elementId, _alpha);
 }
 
+set_ui_sprite_frame = function(_layer, _panel, _frame) {
+	layer_sprite_index(flexpanel_node_get_struct(flexpanel_node_get_child(layer_get_flexpanel_node(_layer),
+	_panel)).layerElements[0].elementId, _frame);
+}
+
 get_ui_sprite_element = function(_layer, _panel) {
 	var _node = flexpanel_node_get_child(layer_get_flexpanel_node(_layer), _panel);
 	var _struct = flexpanel_node_get_struct(_node);
@@ -248,6 +253,34 @@ set_ui_sprite_on_child_panel = function(_layer, _parent_panel, _panel, _sprite) 
 	var _node = flexpanel_node_get_child(_parent_node, _panel);
 	var _struct = flexpanel_node_get_struct(_node);
 	layer_sprite_change(_struct.layerElements[0].elementId, _sprite);
+}
+
+update_rank_display = function(_player1_rank, _player2_rank) {}
+update_menu_rank_display = function(_rank) {
+	set_text_on_ui_layer("MenuRating", "RankText", GetRankName(_rank));
+	set_ui_text_color("MenuRating", "RankText", GetRankColor(_rank));
+	update_rank_display_progress(_rank);
+}
+
+update_rank_display_progress = function(_rank) {
+	var _progress = calculate_rank_progress(_rank);
+	var _layer = "MenuRating";
+	for (var i = 1; i < 10; i++) {
+		var _element = "RankRhombus"+string(i);
+		var _panel = get_element_on_ui(_layer, _element);
+		set_ui_sprite_alpha(_layer, _element, (i<=_progress)+0.3)
+		var _frame = ceil((_rank - 50)/450)-1;
+		if _frame >=4 {_frame = 3}
+		set_ui_sprite_frame(_layer, _element, _frame)
+	}
+}
+
+calculate_rank_progress = function(_rank) {
+	if _rank < 100 {return 1}
+	if _rank < 500 {return int64(_rank/50)}
+	if _rank < 950 {return int64((_rank - 500) / 50)}
+	if _rank < 1400 {return int64((_rank - 950) / 50)}
+	return int64((_rank - 1400)/50)
 }
 
 set_profile_avatar_sprite = function(_sprite) {
@@ -358,6 +391,10 @@ set_text_on_child_panel = function(_layer_name, _parent_panel_name, _text_panel_
 
 set_ui_text_alpha = function(_layer, _panel, _alpha) {
 	layer_text_alpha(flexpanel_node_get_struct(flexpanel_node_get_child(layer_get_flexpanel_node(_layer), _panel)).layerElements[0].elementId, _alpha)
+}
+
+set_ui_text_color = function(_layer, _panel, _color) {
+	layer_text_blend(flexpanel_node_get_struct(flexpanel_node_get_child(layer_get_flexpanel_node(_layer), _panel)).layerElements[0].elementId, _color)
 }
 
 ui_scissor = function(_layer, _panel) {
@@ -544,10 +581,10 @@ end_turn_button = get_element_on_ui(InGame_layer, "EndTurnButton");
 
 login_button = get_element_on_ui("LoginWindow", "LoginButton");
 register_button = get_element_on_ui("LoginWindow", "RegistrationButton");
-login_text_field = get_button_instance((get_element_on_ui("LoginWindow", "LoginField")))
-email_text_field = get_button_instance((get_element_on_ui("LoginWindow", "EmailField")))
-password_text_field = get_button_instance((get_element_on_ui("LoginWindow", "PasswordField")))
-nickname_panel = get_element_on_ui("MainMenu", "Nickname")
+login_text_field = get_button_instance((get_element_on_ui("LoginWindow", "LoginField")));
+email_text_field = get_button_instance((get_element_on_ui("LoginWindow", "EmailField")));
+password_text_field = get_button_instance((get_element_on_ui("LoginWindow", "PasswordField")));
+nickname_panel = get_element_on_ui("MainMenu", "Nickname");
 turn_off_button(register_button);
 
 load_saved_login_fields = function() {
@@ -594,8 +631,8 @@ save_login_fields = function() {
 }
 
 #region Main_menu
-menu_layers = ["MenuHome", "MenuBattlePass", "MenuDeckSettings", "MenuSettings", "MenuShop", "MenuProfile", "MenuDeckSettings"];
-menu_icons_panels = ["HomeIcon", "BattlePassIcon", "DeckIcon", "SettingsIcon", "ShopIcon"];
+menu_layers = ["MenuHome", "MenuRating", "MenuDeckSettings", "MenuSettings", "MenuShop", "MenuProfile", "MenuDeckSettings"];
+menu_icons_panels = ["HomeIcon", "RatingIcon", "DeckIcon", "SettingsIcon", "ShopIcon"];
 
 
 enum menu_pages {
@@ -659,6 +696,8 @@ get_password_text = function() {
 	}
 	return "";
 }
+
+
 
 switch_menu_page = function(_new_page) {
 	if current_page == menu_pages.DeckSettingsPage && _new_page != menu_pages.DeckSettingsPage
